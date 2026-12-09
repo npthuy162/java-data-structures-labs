@@ -4,68 +4,32 @@ public class Main {
 
     public static void main(String[] args) {
 
-        TriageSystem triage = new TriageSystem(15);
+        TriageSystem er = new TriageSystem();
 
-        System.out.println(
-                "=== Hospital Emergency Room Triage ===");
+        System.out.println("=== HOSPITAL ER TRIAGE SYSTEM ===");
 
-        // Step 1: Add patients
-        System.out.println("\nStep 1: Adding Patients");
+        // Add patients with different severity levels
+        er.addPatient(new Patient("P001", "Alice", 3, 0));
+        er.addPatient(new Patient("P002", "Bob", 1, 0));
+        er.addPatient(new Patient("P003", "Charlie", 5, 0));
+        er.addPatient(new Patient("P004", "Diana", 2, 0));
 
-        triage.addPatient(
-                new Patient("P001", "Ava", 4, 0));
+        System.out.println("\n=== INITIAL TREATMENT ===");
 
-        triage.advanceTime(1);
+        er.treatNextPatient();
+        er.treatNextPatient();
 
-        triage.addPatient(
-                new Patient("P002", "Ben", 2, 1));
+        System.out.println("\n=== AGING TEST ===");
 
-        triage.advanceTime(1);
+        // After 30 minutes, remaining priorities improve
+        er.advanceTime(30);
 
-        triage.addPatient(
-                new Patient("P003", "Chloe", 2, 2));
+        System.out.println("\n=== REMAINING PATIENTS ===");
 
-        // Step 2: Display waiting patients
-        System.out.println("\nStep 2: Waiting Patients");
-
-        for (Patient patient : triage.getWaitingPatients()) {
-            System.out.println(patient);
+        while (!er.isEmpty()) {
+            er.treatNextPatient();
         }
 
-        // Step 3: Apply aging
-        System.out.println("\nStep 3: Advance Time by 30 Minutes");
-
-        triage.advanceTime(30);
-        triage.refreshPriorities();
-
-        for (Patient patient : triage.getWaitingPatients()) {
-            System.out.println(patient);
-        }
-
-        // Step 4: Treat highest-priority patient
-        System.out.println("\nStep 4: Treat Next Patient");
-
-        Patient next = triage.treatNextPatient();
-
-        if (next != null) {
-            System.out.println("Treating: " + next.getName());
-        }
-
-        // Step 5: Treat remaining patients
-        System.out.println("\nStep 5: Treat Remaining Patients");
-
-        while (triage.getWaitingCount() > 0) {
-
-            Patient patient = triage.treatNextPatient();
-
-            System.out.println(
-                    "Treating: " + patient.getName());
-        }
-
-        System.out.println("\nNo patients are waiting.");
-        System.out.println(
-                "Waiting Count: " + triage.getWaitingCount());
-
-        System.out.println("\n=== Simulation Completed ===");
+        System.out.println("\nAll patients processed.");
     }
 }
