@@ -1,49 +1,39 @@
 package com.mycompany.hospitaltriage;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
 import java.util.PriorityQueue;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Comparator;
 
 public class TriageSystem {
 
     private final PriorityQueue<Patient> waitingQueue;
-    private final ArrayList<Patient> waitingList;
-    private final HashMap<String, Patient> patientsById;
+    private ArrayList<Patient> waitingList;
+    private HashMap<String, Patient> patientsById;
 
-    private final int agingThresholdMinutes;
-    private long currentMinute;
+    private int agingThresholdMinutes;
+    private int currentMinute;
 
-    public TriageSystem(int threshold) {
-
-        if (threshold <= 0) {
-            throw new IllegalArgumentException(
-                    "Threshold must be positive.");
-        }
-
-        agingThresholdMinutes = threshold;
+    public TriageSystem() {
+        agingThresholdMinutes = 15;
         currentMinute = 0;
 
-        waitingQueue = new PriorityQueue<>(
-                Comparator.comparingInt(
-                        Patient::getEffectivePriority)
-                .thenComparingLong(
-                        Patient::getArrivalMinute)
-                .thenComparing(Patient::getId)
-        );
+        Comparator<Patient> comparator =
+            Comparator.comparingInt(Patient::getEffectivePriority)
+                .thenComparingInt(Patient::getArrivalMinute)
+                .thenComparing(Patient::getId);
 
+        waitingQueue = new PriorityQueue<>(comparator);
         waitingList = new ArrayList<>();
         patientsById = new HashMap<>();
     }
 
-    // Add a new patient
-    public boolean addPatient(Patient patient) {
+    // Add patient to emergency room
+    public void addPatient(Patient patient) {
 
-        if (patient == null
-                || patientsById.containsKey(patient.getId())
-                || patient.getArrivalMinute() > currentMinute) {
-            return false;
+        if (patientsById.containsKey(patient.getId())) {
+            System.out.println("Duplicate patient ID!");
+            return;
         }
 
         patient.updatePriority(
@@ -53,64 +43,70 @@ public class TriageSystem {
         waitingList.add(patient);
         patientsById.put(patient.getId(), patient);
 
-        return true;
+        System.out.println("Added: " + patient.getName());
     }
 
-    // Treat the highest-priority patient
+    // PHASE 3: Remove highest-priority patient
     public Patient treatNextPatient() {
 
-        refreshPriorities();
-
-        Patient patient = waitingQueue.poll();
-
-        if (patient == null) {
+        if (waitingQueue.isEmpty()) {
+            System.out.println("No patients waiting.");
             return null;
         }
 
-        waitingList.remove(patient);
-        patientsById.remove(patient.getId());
+        refreshPriorities();
 
-        return patient;
+        // Poll removes the minimum numeric priority
+        Patient next = waitingQueue.poll();
+
+        waitingList.remove(next);
+        patientsById.remove(next.getId());
+
+        System.out.println("Treating: " + next.getName()
+                + " | Priority: "
+                + next.getEffectivePriority());
+
+        return next;
     }
 
-    // Search for a patient by ID
-    public Patient getPatient(String id) {
-        return patientsById.get(id);
-    }
-
-    // Return a copy of the waiting list
-    public List<Patient> getWaitingPatients() {
-        return new ArrayList<>(waitingList);
-    }
-
-    // Advance the simulated clock
-    public void advanceTime(long minutes) {
-
-        if (minutes < 0) {
-            throw new IllegalArgumentException(
-                    "Time cannot be negative.");
-        }
-
-        currentMinute = Math.addExact(currentMinute, minutes);
-    }
-
-    // Update aging priorities and rebuild the queue
+    // Recalculate priorities and rebuild heap
     public void refreshPriorities() {
 
         waitingQueue.clear();
 
         for (Patient patient : waitingList) {
-
             patient.updatePriority(
-                    currentMinute,
-                    agingThresholdMinutes);
+                    currentMinute, agingThresholdMinutes);
 
             waitingQueue.offer(patient);
         }
     }
 
-    // Return the number of waiting patients
-    public int getWaitingCount() {
-        return waitingList.size();
+    // Simulate time passing
+    public void advanceTime(int minutes) {
+
+        if (minutes < 0) {
+            throw new IllegalArgumentException(
+                    "Minutes cannot be negative");
+        }
+
+        currentMinute += minutes;
+        refreshPriorities();
+
+        System.out.println("Time advanced by "
+                + minutes + " minutes.");
+    }
+
+    // Search patient by ID
+    public Patient getPatient(String id) {
+        return patientsById.get(id);
+    }
+
+    public boolean isEmpty() {
+        return waitingQueue.isEmpty();
+    }
+
+    public int size() {
+        return waitingQueue.size();
     }
 }
