@@ -2,28 +2,18 @@ package com.mycompany.hospitaltriage;
 
 public class Patient {
 
-    private final String id;
+    private String id;
     private String name;
-    private final int severity;
-    private final long arrivalMinute;
+    private int severity;
+    private int arrivalMinute;
     private int effectivePriority;
 
-    public Patient(String id, String name, int severity,
-                   long arrivalMinute) {
+    public Patient(String id, String name,
+                   int severity, int arrivalMinute) {
 
         if (severity < 1 || severity > 5) {
             throw new IllegalArgumentException(
-                    "Severity must be between 1 and 5.");
-        }
-
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Patient ID cannot be empty.");
-        }
-
-        if (arrivalMinute < 0) {
-            throw new IllegalArgumentException(
-                    "Arrival time cannot be negative.");
+                "Severity must be between 1 and 5");
         }
 
         this.id = id;
@@ -45,7 +35,7 @@ public class Patient {
         return severity;
     }
 
-    public long getArrivalMinute() {
+    public int getArrivalMinute() {
         return arrivalMinute;
     }
 
@@ -57,29 +47,27 @@ public class Patient {
         this.name = name;
     }
 
-    public void updatePriority(long currentMinute,
-                               int threshold) {
+    // Aging: improve priority after waiting
+    public void updatePriority(int currentMinute,
+                               int agingThresholdMinutes) {
 
-        if (threshold <= 0) {
-            throw new IllegalArgumentException(
-                    "Threshold must be positive.");
-        }
+        int waitTime = Math.max(0,
+                currentMinute - arrivalMinute);
 
-        long waitMinutes = Math.max(
-                0, currentMinute - arrivalMinute);
+        int improvement = waitTime / agingThresholdMinutes;
 
-        long improvement = waitMinutes / threshold;
-
-        effectivePriority = (int) Math.max(
-                1, severity - improvement);
+        effectivePriority = Math.max(1,
+                severity - improvement);
     }
 
     @Override
     public String toString() {
-        return "ID: " + id
-                + ", Name: " + name
-                + ", Severity: " + severity
-                + ", Effective Priority: " + effectivePriority
-                + ", Arrival: " + arrivalMinute;
+        return "Patient{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", severity=" + severity +
+                ", effectivePriority=" + effectivePriority +
+                ", arrivalMinute=" + arrivalMinute +
+                '}';
     }
 }
